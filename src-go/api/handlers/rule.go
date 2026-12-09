@@ -3,6 +3,7 @@ package handlers
 import (
 	"errors"
 	"fmt"
+
 	"github.com/metacubex/chi"
 	"github.com/metacubex/chi/render"
 	"github.com/metacubex/http"
@@ -236,7 +237,10 @@ func switchTemplate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// 进行配置切换
-	internal.SwitchProfile(true)
+	if err := internal.SwitchProfile(true); err != nil {
+		ErrorResponse(w, r, err)
+		return
+	}
 
 	render.NoContent(w, r)
 }

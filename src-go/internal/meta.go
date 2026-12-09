@@ -72,27 +72,25 @@ func Init() {
 }
 
 var NowConfig *config.Config
-var havaStartCore bool
+var haveStartCore bool
 var StartLock = sync.Mutex{}
 
 // startCore 函数用于启动核心功能
-func startCore(profile models.Profile, reload bool) {
-
-	// 获取规则分组
-	useTemplate, templateId, templateBuf := getTemplate(profile)
+func startCore(profile models.Profile,
+	reload, useTemplate bool, templateId string, templateBuf []byte) error {
 
 	// 获取配置文件
 	providerBuf, err := os.ReadFile(utils.GetUserHomeDir(profile.Path))
 	if err != nil {
 		log.Warnln("Read config error: %s", err.Error())
-		return
+		return fmt.Errorf("Read config error: %s" + err.Error())
 	}
 
 	// 解析配置文件1
 	rawCfg, err := config.UnmarshalRawConfig(providerBuf)
 	if err != nil {
 		log.Warnln("Unmarshal config error: %s", err.Error())
-		return
+		return fmt.Errorf("Unmarshal config error: %s" + err.Error())
 	}
 
 	// 统一规则模板
@@ -173,8 +171,11 @@ func startCore(profile models.Profile, reload bool) {
 	// 解析配置文件2
 	NowConfig, err = config.ParseRawConfig(rawCfg)
 	if err != nil {
-		log.Errorln("ParseRawConfig error: %v", err)
-		return
+		log.Errorln("ParseRawConfig error: %v , useTemplate is %v", err, useTemplate)
+		if useTemplate {
+			return startCore(profile, reload, false, templateId, providerBuf)
+		}
+		return fmt.Errorf("ParseRawConfig error: %v , useTemplate is %v", err, useTemplate)
 	}
 
 	// 覆盖dns
@@ -216,7 +217,9 @@ func startCore(profile models.Profile, reload bool) {
 	// 存储配置
 	_ = cache.Put(constant.Mihomo, mi)
 	// 更新启动标志
-	havaStartCore = true
+	haveStartCore = true
+
+	return nil
 }
 
 // 获取统一规则分组模板
@@ -260,7 +263,7 @@ func getTemplate(profile models.Profile) (bool, string, []byte) {
 }
 
 // SwitchProfile 切换配置
-func SwitchProfile(reload bool) {
+func SwitchProfile(reload bool) error {
 	StartLock.Lock()
 	defer StartLock.Unlock()
 
@@ -272,7 +275,7 @@ func SwitchProfile(reload bool) {
 	_ = cache.GetList(constant.PrefixProfile, &profiles)
 
 	if len(profiles) == 0 {
-		return
+		return fmt.Errorf("no profiles found")
 	}
 
 	haveSelected := false
@@ -289,11 +292,14 @@ func SwitchProfile(reload bool) {
 		_ = cache.Put(profile.Id, profile)
 	}
 
-	if !havaStartCore {
+	if !haveStartCore {
 		reload = false
 	}
 
-	startCore(profile, reload)
+	// 获取规则分组
+	useTemplate, templateId, templateBuf := getTemplate(profile)
+
+	return startCore(profile, reload, useTemplate, templateId, templateBuf)
 }
 
 // 释放GEO数据

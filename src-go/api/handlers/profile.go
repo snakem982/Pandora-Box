@@ -189,7 +189,10 @@ func refreshProfile(w http.ResponseWriter, r *http.Request) {
 	if profile.Type == 2 {
 		// 如果配置正在使用中  进行配置更新
 		if profile.Selected {
-			internal.SwitchProfile(true)
+			if err := internal.SwitchProfile(true); err != nil {
+				ErrorResponse(w, r, err)
+				return
+			}
 		}
 		// 获取文件修改时间存盘
 		fileInfo, err := os.Stat(utils.GetUserHomeDir(profile.Path))
@@ -255,7 +258,10 @@ func putProfile(w http.ResponseWriter, r *http.Request) {
 
 	// 如果配置正在使用中  进行配置更新
 	if profile.Selected && dbProfile.Template != profile.Template {
-		internal.SwitchProfile(true)
+		if err := internal.SwitchProfile(true); err != nil {
+			ErrorResponse(w, r, err)
+			return
+		}
 	}
 
 	render.NoContent(w, r)
@@ -302,7 +308,10 @@ func switchProfile(w http.ResponseWriter, r *http.Request) {
 	profile.Selected = true
 	_ = cache.Put(profile.Id, profile)
 
-	internal.SwitchProfile(true)
+	if err := internal.SwitchProfile(true); err != nil {
+		ErrorResponse(w, r, err)
+		return
+	}
 
 	render.NoContent(w, r)
 }
@@ -359,7 +368,10 @@ func putProfileConfig(w http.ResponseWriter, r *http.Request) {
 
 	// 如果配置正在使用中  进行配置更新
 	if data.Profile.Selected {
-		internal.SwitchProfile(true)
+		if err := internal.SwitchProfile(true); err != nil {
+			ErrorResponse(w, r, err)
+			return
+		}
 	}
 
 	render.NoContent(w, r)

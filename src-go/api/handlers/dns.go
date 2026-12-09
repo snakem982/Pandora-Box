@@ -65,7 +65,10 @@ func updateDNS(w http.ResponseWriter, r *http.Request) {
 	var mi models.Mihomo
 	_ = cache.Get(constant.Mihomo, &mi)
 	if mi.Dns {
-		internal.SwitchProfile(true)
+		if err = internal.SwitchProfile(true); err != nil {
+			ErrorResponse(w, r, err)
+			return
+		}
 	}
 
 	render.NoContent(w, r)
@@ -86,7 +89,10 @@ func switchDNS(w http.ResponseWriter, r *http.Request) {
 	_ = cache.Get(constant.Mihomo, &mi)
 	mi.Dns = req.Enable
 	_ = cache.Put(constant.Mihomo, mi)
-	internal.SwitchProfile(true)
+	if err := internal.SwitchProfile(true); err != nil {
+		ErrorResponse(w, r, err)
+		return
+	}
 
 	render.NoContent(w, r)
 }

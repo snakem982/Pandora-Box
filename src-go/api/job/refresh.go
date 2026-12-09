@@ -94,7 +94,7 @@ func DoRefresh() {
 
 			// 如果更新的是当前正在使用的配置，立即重新加载内核
 			if profile.Selected {
-				internal.SwitchProfile(true)
+				_ = internal.SwitchProfile(true)
 			}
 
 			log.Infoln("[Refresh] job profile %v fresh success", profile.Title)

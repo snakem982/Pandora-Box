@@ -2,6 +2,8 @@ package pandora
 
 import (
 	"fmt"
+	"time"
+
 	"github.com/metacubex/mihomo/hub/route"
 	"github.com/metacubex/mihomo/log"
 	"github.com/snakem982/pandora-box/api"
@@ -12,7 +14,6 @@ import (
 	"github.com/snakem982/pandora-box/pkg/constant"
 	"github.com/snakem982/pandora-box/pkg/cron"
 	"github.com/snakem982/pandora-box/pkg/utils"
-	"time"
 )
 
 func Init() {
@@ -55,7 +56,7 @@ func StartCore(server string) (port int, secret string) {
 	log.Infoln("Routing startup completed")
 
 	// 开启mihomo
-	internal.SwitchProfile(false)
+	_ = internal.SwitchProfile(false)
 
 	// 进行回调
 	if server != "" {
