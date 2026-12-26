@@ -99,8 +99,10 @@ func startCore(profile models.Profile, reload bool) {
 	if useTemplate || len(rawCfg.Rule) == 0 {
 		provider := rawCfg.ProxyProvider
 		proxy := rawCfg.Proxy
+		profileRules := rawCfg.Rule
 		rawCfg, _ = config.UnmarshalRawConfig(templateBuf)
 		changeProvidersPath("template", templateId, rawCfg)
+		applyTemplateProfileOptions(profile.Order, templateBuf, rawCfg, profileRules)
 		if len(provider) > 0 {
 			if len(rawCfg.ProxyProvider) > 0 {
 				maps.Copy(rawCfg.ProxyProvider, provider)
